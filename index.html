@@ -137,23 +137,28 @@ body {
         .search-box { width: 100%; padding: 15px; border: 2px solid var(--brand-color); border-radius: 30px; text-align: center; background: var(--card-bg); color: var(--text-main); }
         .result-count { font-size: 0.85rem; color: var(--brand-color); text-align: center; margin-bottom: 10px; font-weight: bold; }
 		/* تنسيق رقم الصفحة (البادج) */
+/* تنسيق رقم الصفحة مع مسافة أمان */
 .badge {
     background: var(--brand-light);
     color: var(--brand-color);
-    padding: 4px 10px;
+    padding: 5px 12px;
     border-radius: 8px;
-    font-size: 0.8rem;
+    font-size: 0.85rem;
     font-weight: bold;
-    /* مسافة أمان لكي لا يلتصق النص برقم الصفحة */
-    margin-right: 15px; 
-    white-space: nowrap; 
+    margin-right: 20px; /* المسافة التي طلبتها لمنع الالتصاق */
+    white-space: nowrap;
     display: inline-block;
 }
 
-/* لضمان تناسق الكرت وتوزيع العناصر */
+/* لضمان توزيع العناصر في الكرت بشكل سليم */
 .card-info {
     flex: 1;
     text-align: right;
+}
+
+/* الوضع الليلي للصور */
+body.dark-mode #mainImg {
+    filter: invert(0.9) hue-rotate(180deg);
 }
     </style>
 </head>
@@ -18385,57 +18390,95 @@ function toggleDarkMode() {
 
     // ---------------------------------------------------------
     // الفهارس والبحث
-    // ---------------------------------------------------------
-    function renderSurahIndex() {
-        const container = document.getElementById('surahContainer');
-        container.innerHTML = '';
-        const groups = {};
-        data.forEach(d => { if(!groups[d.surah]) groups[d.surah] = []; groups[d.surah].push(d); });
+// 1. فهرس السور المرتب
+function renderSurahIndex() {
+        const cont = document.getElementById('surahContainer');
+        if (!cont) return;
+        cont.innerHTML = '';
         
+        const groups = {};
+        // تجميع المواضع حسب السورة مع تنظيف النص من الفراغات الزائدة
+        data.forEach(d => {
+            const sName = d.surah.trim();
+            if(!groups[sName]) groups[sName] = [];
+            groups[sName].push(d);
+        });
+
+        // العبور على ترتيب السور الرسمي وعرض الموجود منها فقط
         quranOrder.forEach(name => {
-            if(groups[name]) {
-                const card = createCard(`سورة ${name}`, `${groups[name].length} مواضع`, () => renderSubIndex(name, groups[name], 'surah'));
-                container.appendChild(card);
+            const trimmedName = name.trim();
+            if(groups[trimmedName]) {
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.style.cursor = 'pointer';
+                card.innerHTML = `
+                    <div class="card-info">
+                        <span class="title">سورة ${trimmedName}</span><br>
+                        <span class="subtitle">${groups[trimmedName].length} مواضع</span>
+                    </div>
+                    <i class="fas fa-chevron-left" style="color:#ccc"></i>
+                `;
+                card.onclick = () => renderSub(trimmedName, groups[trimmedName], 'surah');
+                cont.appendChild(card);
             }
         });
     }
 
+    // 2. فهرس التنزيلات (غ ثم الأرقام)
     function renderTanzilahIndex() {
-        const container = document.getElementById('tanzilahContainer');
-        container.innerHTML = '';
+        const cont = document.getElementById('tanzilahContainer');
+        cont.innerHTML = '';
         const groups = {};
         data.forEach(d => { if(!groups[d.tanzilah]) groups[d.tanzilah] = []; groups[d.tanzilah].push(d); });
         
-        const sortedKeys = Object.keys(groups).sort((a,b) => (a==='غ'?-1:b==='غ'?1:parseInt(a)-parseInt(b)));
+        const sorted = Object.keys(groups).sort((a,b) => (a==='غ'?-1:b==='غ'?1:parseInt(a)-parseInt(b)));
         
-        sortedKeys.forEach(k => {
-            const card = createCard(k==='غ'?'التنزيلة (غ)':`التنزيلة ${k}`, `${groups[k].length} مواضع`, () => renderSubIndex(`تنزيلة ${k}`, groups[k], 'tanzilah'));
-            container.appendChild(card);
+        sorted.forEach(k => {
+            const label = k === 'غ' ? 'تنزيلة غ' : `تنزيلة ${k}`;
+            const d = document.createElement('div');
+            d.className = 'card';
+            d.style.cursor = 'pointer';
+            d.innerHTML = `<div><span class="title">${label}</span><br><span class="subtitle">${groups[k].length} مواضع</span></div><i class="fas fa-chevron-left"></i>`;
+            d.onclick = () => renderSub(label, groups[k], 'tanzilah');
+            cont.appendChild(d);
         });
     }
 
-function renderSub(title, items, type) {
+    // 3. الدالة الشاملة لعرض الآيات (التصنيف + المسافة + التفاعل)
+    function renderSub(title, items, type) {
         const cont = document.getElementById(type + 'Container');
-        // بناء زر العودة والعنوان
-        cont.innerHTML = `<div onclick="render${type.charAt(0).toUpperCase()+type.slice(1)}Index()" style="color:var(--brand-color); margin-bottom:15px; cursor:pointer; font-weight:bold;"><i class="fas fa-arrow-right"></i> عودة للقائمة</div><h3 class="title">${title}</h3>`;
-        
-        // بناء القائمة
-        items.forEach(i => {
-            const c = document.createElement('div'); 
-            c.className = 'card';
-            c.innerHTML = `
+        cont.innerHTML = '';
+
+        // زر العودة
+        const backBtn = document.createElement('div');
+        backBtn.style = "color:var(--brand-color); margin-bottom:15px; cursor:pointer; font-weight:bold;";
+        backBtn.innerHTML = `<i class="fas fa-arrow-right"></i> عودة للقائمة`;
+        backBtn.onclick = () => { if(type==='surah') renderSurahIndex(); else renderTanzilahIndex(); };
+        cont.appendChild(backBtn);
+
+        const h3 = document.createElement('h3');
+        h3.className = 'title';
+        h3.innerText = title;
+        cont.appendChild(h3);
+
+        // بناء كروت الآيات
+        items.forEach(item => {
+            const card = document.createElement('div');
+            card.className = 'card';
+            card.style.cursor = 'pointer';
+            card.innerHTML = `
                 <div class="card-info">
-                    <span class="title">${i.word_for_search}</span><br>
-                    <span class="subtitle">تنزيلة: ${i.tanzilah}</span>
+                    <span class="title" style="font-size:1.1rem;">${item.word_for_search}</span><br>
+                    <span class="subtitle">سورة ${item.surah} | تنزيلة: ${item.tanzilah}</span>
                 </div>
-                <span class="badge">ص ${i.page}</span>
+                <span class="badge">ص ${item.page}</span>
             `;
-            c.onclick = () => { 
-                currentPage = i.page; 
+            card.onclick = () => { 
+                currentPage = item.page; 
                 updateViewer(); 
                 showTab('browse', document.querySelector('.nav-item')); 
             };
-            cont.appendChild(c);
+            cont.appendChild(card);
         });
         document.querySelector('.main-content').scrollTop = 0;
     }
