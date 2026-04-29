@@ -18398,12 +18398,20 @@ function toggleDarkMode() {
     function renderSubIndex(title, items, type) {
         const container = document.getElementById(type + 'Container');
         container.innerHTML = `<div onclick="render${type.charAt(0).toUpperCase()+type.slice(1)}Index()" style="cursor:pointer; color:var(--brand-color); margin-bottom:15px;"><i class="fas fa-arrow-right"></i> عودة</div><h3 class="title">${title}</h3>`;
-        items.forEach(i => {
-            const card = document.createElement('div');
-            card.className = 'card';
-            card.innerHTML = `<div class="card-info"><span class="title">${i.word_for_search}</span><span class="subtitle">ص ${i.page}</span></div>`;
-            card.onclick = () => goToPage(i.page);
-            container.appendChild(card);
+items.forEach(i => {
+            const c = document.createElement('div'); 
+            c.className = 'card';
+            
+            // التعديل هنا: إضافة تصنيف التنزيلة بجانب الصفحة مع مسافة أمان
+            c.innerHTML = `
+                <div class="card-info">
+                    <span class="title">${i.word_for_search}</span><br>
+                    <span class="subtitle">تنزيلة: ${i.tanzilah}</span>
+                </div>
+                <span class="badge" style="margin-right: 15px;">ص ${i.page}</span>
+            `;
+            c.onclick = () => { currentPage = i.page; updateViewer(); showTab('browse', document.querySelector('.nav-item')); };
+            cont.appendChild(c);
         });
     }
 
@@ -18424,14 +18432,22 @@ function toggleDarkMode() {
         const filtered = data.filter(i => i.word_for_search.includes(q) || i.surah.includes(q));
         countBox.innerText = `تم العثور على ${filtered.length} موضع`;
 
-        filtered.forEach(item => {
-            const div = document.createElement('div');
-            div.className = 'card';
+filtered.forEach(i => {
+            const d = document.createElement('div'); 
+            d.className = 'card';
             const regex = new RegExp(`(${q})`, 'gi');
-            const highlighted = item.word_for_search.replace(regex, `<span class="highlight">$1</span>`);
-            div.innerHTML = `<div class="card-info"><span class="title">${highlighted}</span><br><span class="subtitle">${item.surah} | ص ${item.page}</span></div>`;
-            div.onclick = () => goToPage(item.page);
-            area.appendChild(div);
+            const highlight = i.word_for_search.replace(regex, `<span class="highlight">$1</span>`);
+            
+            // التعديل هنا: إضافة سورة + تنزيلة + مسافة قبل رقم الصفحة
+            d.innerHTML = `
+                <div class="card-info">
+                    <span class="title">${highlight}</span><br>
+                    <span class="subtitle">سورة ${i.surah} | تنزيلة: ${i.tanzilah}</span>
+                </div>
+                <span class="badge" style="margin-right: 15px;">ص ${i.page}</span>
+            `;
+            d.onclick = () => { currentPage = i.page; updateViewer(); showTab('browse', document.querySelector('.nav-item')); };
+            area.appendChild(d);
         });
     };
 </script>
