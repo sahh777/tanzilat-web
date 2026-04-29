@@ -27,15 +27,27 @@
             --nav-height: 70px;
         }
 
-        /* متغيرات الوضع الليلي */
-        body.dark-mode {
-            --bg-color: #1A1A1A;
-            --card-bg: #262626;
-            --text-main: #E0E0E0;
-            --text-sub: #AAAAAA;
-            --nav-bg: #121212;
-            --brand-light: #3E2723;
-        }
+/* الوضع الليلي المطور */
+body.dark-mode {
+    --bg-color: #121212;  /* خلفية الصفحة سوداء */
+    --card-bg: #1e1e1e;  /* خلفية الكروت رمادي داكن */
+    --text-main: #e0e0e0; /* النص الأساسي فاتح */
+    --text-sub: #b0b0b0;
+    --nav-bg: #1a1a1a;
+    --brand-light: #3e2723;
+}
+/* أهم جزء: عكس ألوان صور المذكرة تلقائياً */
+body.dark-mode #mainImg {
+    /* invert(0.9) يعكس الأبيض للأسود والأسود للأبيض */
+    /* hue-rotate(180deg) يحافظ على توازن الألوان إذا وجدت */
+    filter: invert(0.9) hue-rotate(180deg); 
+    background-color: #222; /* لضمان عدم وجود حواف بيضاء */
+}
+/* تعديل الهيدر في الوضع الليلي ليبقى متناسقاً */
+body.dark-mode .app-header {
+    background: #000000; /* أو اتركه بني داكن جداً */
+}
+
 
         * { -webkit-tap-highlight-color: transparent; box-sizing: border-box; outline: none; transition: background 0.3s, color 0.3s; }
 
@@ -18266,20 +18278,33 @@ body {
         const savedPage = localStorage.getItem('lastPage');
         if(savedPage) { currentPage = parseInt(savedPage); updateViewer(); }
         
-        if(localStorage.getItem('darkMode') === 'enabled') {
-            document.body.classList.add('dark-mode');
-        }
+// عند فتح الموقع، افحص هل كان المستخدم قد اختار الوضع الليلي سابقاً؟
+if (localStorage.getItem('darkMode') === 'enabled') {
+    document.body.classList.add('dark-mode');
+    // تحديث الأيقونة لتظهر كشمس
+    setTimeout(() => {
+        const icon = document.getElementById('themeIcon');
+        if(icon) icon.className = 'fas fa-sun';
+    }, 100);
+}
     };
 
-    function toggleDarkMode() {
-        if(document.body.classList.contains('dark-mode')) {
-            document.body.classList.remove('dark-mode');
-            localStorage.setItem('darkMode', 'disabled');
-        } else {
-            document.body.classList.add('dark-mode');
-            localStorage.setItem('darkMode', 'enabled');
-        }
+function toggleDarkMode() {
+    // 1. إضافة أو إزالة الكلاس من الجسم
+    document.body.classList.toggle('dark-mode');
+    
+    // 2. التحقق هل الوضع الحالي ليلي أم لا
+    const isDark = document.body.classList.contains('dark-mode');
+    
+    // 3. تغيير شكل الأيقونة (من قمر لشمس)
+    const icon = document.getElementById('themeIcon');
+    if (icon) {
+        icon.className = isDark ? 'fas fa-sun' : 'fas fa-moon';
     }
+    
+    // 4. حفظ الاختيار في ذاكرة الهاتف لكي لا يضيع عند تحديث الصفحة
+    localStorage.setItem('darkMode', isDark ? 'enabled' : 'disabled');
+}
 
     // ---------------------------------------------------------
     // ميزة السحب (Swipe Gestures)
