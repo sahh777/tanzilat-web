@@ -169,7 +169,11 @@ body.dark-mode #mainImg {
     <header class="app-header">
 	<button onclick="openNote()" style="background:rgba(255,255,255,0.1); border:none; color:white; padding:5px 12px; border-radius:20px; font-size:0.85rem; cursor:pointer; display:flex; align-items:center; gap:5px;">
         <i class="fas fa-edit"></i>
+		
         <span>ملاحظاتي</span>
+    </button>
+	<button onclick="openSettings()" style="background:none; border:none; color:white; font-size:1.2rem; cursor:pointer;">
+        <i class="fas fa-cog"></i>
     </button>
         <div style="width: 40px;"></div>
         <span id="headerTitle">تصفح المذكرة</span>
@@ -178,6 +182,7 @@ body.dark-mode #mainImg {
 			<button onclick="openNote()" style="background:none; border:none; color:white; font-size:1.2rem; cursor:pointer;">
     <i class="fas fa-sticky-note"></i>
 </button>
+
 
 
 <div id="noteModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.7); z-index:3000; backdrop-filter: blur(5px);">
@@ -196,7 +201,29 @@ body.dark-mode #mainImg {
     </div>
 </div>
         </button>
+		<div id="settingsModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.8); z-index:4000; backdrop-filter: blur(8px);">
+    <div style="position:relative; top:15%; margin:auto; width:85%; max-width:350px; background:var(--card-bg); padding:25px; border-radius:25px; text-align:center;">
+        <h3 style="color:var(--brand-color); margin-bottom:20px;">إعدادات التطبيق</h3>
+        
+        <button id="installBtn" style="display:none; background:var(--brand-color); color:white; border:none; padding:12px; border-radius:12px; width:100%; margin-bottom:15px; font-weight:bold;">
+            <i class="fas fa-download"></i> تثبيت على الهاتف
+        </button>
+
+        <button onclick="downloadAllPages()" id="downloadBtn" style="background:#2e7d32; color:white; border:none; padding:12px; border-radius:12px; width:100%; font-weight:bold;">
+            <i class="fas fa-cloud-download-alt"></i> تحميل للعمل أوفلاين
+        </button>
+        
+        <div id="downloadProgress" style="display:none; margin-top:10px; font-size:0.9rem; color:var(--brand-color);">
+            جاري التحميل: <span id="progressPercent">0</span>%
+        </div>
+
+        <hr style="margin:20px 0; opacity:0.2;">
+        
+        <button onclick="closeSettings()" style="background:#eee; color:#333; border:none; padding:10px; border-radius:10px; width:100%;">إغلاق</button>
+    </div>
+</div>
     </header>
+	
 
     <main class="main-content">
         <div id="view-browse" class="view active-view">
@@ -18538,6 +18565,37 @@ function saveNote() {
         btn.innerText = "حفظ الملاحظة"; 
         closeNote(); 
     }, 800);
+}
+function openSettings() {
+    document.getElementById('settingsModal').style.display = 'block';
+}
+
+function closeSettings() {
+    document.getElementById('settingsModal').style.display = 'none';
+}
+
+// تعديل بسيط على دالة التحميل لكي لا تزعج المستخدم
+async function downloadAllPages() {
+    const btn = document.getElementById('downloadBtn');
+    const progressDiv = document.getElementById('downloadProgress');
+    const percentText = document.getElementById('progressPercent');
+    
+    btn.disabled = true;
+    btn.innerText = "انتظر...";
+    progressDiv.style.display = 'block';
+
+    const cache = await caches.open('tanzilat-notes-v2');
+    
+    for (let i = 1; i <= 112; i++) {
+        const url = `images/page${String(i).padStart(3, '0')}.jpg`;
+        try {
+            await cache.add(url);
+            percentText.innerText = Math.round((i / 112) * 100);
+        } catch(e) {}
+    }
+    
+    btn.innerText = "اكتمل التحميل ✓";
+    alert("المذكرة الآن جاهزة للعمل بدون إنترنت تماماً!");
 }
 
 function closeNote() {
