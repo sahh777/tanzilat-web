@@ -1,15 +1,18 @@
-const CACHE_NAME = 'tanzilat-v1';
-const ASSETS = [
-  './',
-  './index.html',
-  './fonts/kfgqpc uthman taha hafs.ttf',
-  // أضف هنا مسارات الصور المهمة أو اجعل السيرفس وركر يخزنها تلقائياً عند أول فتح
-];
+const CACHE_NAME = 'tanzilat-notes-v2';
 
-self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(ASSETS)));
-});
-
-self.addEventListener('fetch', e => {
-  e.respondWith(caches.match(e.request).then(res => res || fetch(e.request)));
+// استراتيجية: ابحث في الذاكرة أولاً، وإذا لم تجد، حمل من الإنترنت وخزنها
+self.addEventListener('fetch', event => {
+    event.respondWith(
+        caches.match(event.request).then(response => {
+            return response || fetch(event.request).then(fetchResponse => {
+                return caches.open(CACHE_NAME).then(cache => {
+                    // تخزين نسخة من الملفات والصور التي يتم فتحها
+                    if (event.request.url.includes('images/') || event.request.url.includes('fonts/')) {
+                        cache.put(event.request, fetchResponse.clone());
+                    }
+                    return fetchResponse;
+                });
+            });
+        })
+    );
 });
