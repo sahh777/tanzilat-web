@@ -136,6 +136,25 @@ body {
         /* البحث */
         .search-box { width: 100%; padding: 15px; border: 2px solid var(--brand-color); border-radius: 30px; text-align: center; background: var(--card-bg); color: var(--text-main); }
         .result-count { font-size: 0.85rem; color: var(--brand-color); text-align: center; margin-bottom: 10px; font-weight: bold; }
+		/* تنسيق رقم الصفحة (البادج) */
+.badge {
+    background: var(--brand-light);
+    color: var(--brand-color);
+    padding: 4px 10px;
+    border-radius: 8px;
+    font-size: 0.8rem;
+    font-weight: bold;
+    /* مسافة أمان لكي لا يلتصق النص برقم الصفحة */
+    margin-right: 15px; 
+    white-space: nowrap; 
+    display: inline-block;
+}
+
+/* لضمان تناسق الكرت وتوزيع العناصر */
+.card-info {
+    flex: 1;
+    text-align: right;
+}
     </style>
 </head>
 <body class="">
@@ -18395,24 +18414,30 @@ function toggleDarkMode() {
         });
     }
 
-    function renderSubIndex(title, items, type) {
-        const container = document.getElementById(type + 'Container');
-        container.innerHTML = `<div onclick="render${type.charAt(0).toUpperCase()+type.slice(1)}Index()" style="cursor:pointer; color:var(--brand-color); margin-bottom:15px;"><i class="fas fa-arrow-right"></i> عودة</div><h3 class="title">${title}</h3>`;
-items.forEach(i => {
+function renderSub(title, items, type) {
+        const cont = document.getElementById(type + 'Container');
+        // بناء زر العودة والعنوان
+        cont.innerHTML = `<div onclick="render${type.charAt(0).toUpperCase()+type.slice(1)}Index()" style="color:var(--brand-color); margin-bottom:15px; cursor:pointer; font-weight:bold;"><i class="fas fa-arrow-right"></i> عودة للقائمة</div><h3 class="title">${title}</h3>`;
+        
+        // بناء القائمة
+        items.forEach(i => {
             const c = document.createElement('div'); 
             c.className = 'card';
-            
-            // التعديل هنا: إضافة تصنيف التنزيلة بجانب الصفحة مع مسافة أمان
             c.innerHTML = `
                 <div class="card-info">
                     <span class="title">${i.word_for_search}</span><br>
                     <span class="subtitle">تنزيلة: ${i.tanzilah}</span>
                 </div>
-                <span class="badge" style="margin-right: 15px;">ص ${i.page}</span>
+                <span class="badge">ص ${i.page}</span>
             `;
-            c.onclick = () => { currentPage = i.page; updateViewer(); showTab('browse', document.querySelector('.nav-item')); };
+            c.onclick = () => { 
+                currentPage = i.page; 
+                updateViewer(); 
+                showTab('browse', document.querySelector('.nav-item')); 
+            };
             cont.appendChild(c);
         });
+        document.querySelector('.main-content').scrollTop = 0;
     }
 
     function createCard(t, s, click) {
@@ -18438,15 +18463,18 @@ filtered.forEach(i => {
             const regex = new RegExp(`(${q})`, 'gi');
             const highlight = i.word_for_search.replace(regex, `<span class="highlight">$1</span>`);
             
-            // التعديل هنا: إضافة سورة + تنزيلة + مسافة قبل رقم الصفحة
             d.innerHTML = `
                 <div class="card-info">
                     <span class="title">${highlight}</span><br>
                     <span class="subtitle">سورة ${i.surah} | تنزيلة: ${i.tanzilah}</span>
                 </div>
-                <span class="badge" style="margin-right: 15px;">ص ${i.page}</span>
+                <span class="badge">ص ${i.page}</span>
             `;
-            d.onclick = () => { currentPage = i.page; updateViewer(); showTab('browse', document.querySelector('.nav-item')); };
+            d.onclick = () => { 
+                currentPage = i.page; 
+                updateViewer(); 
+                showTab('browse', document.querySelector('.nav-item')); 
+            };
             area.appendChild(d);
         });
     };
